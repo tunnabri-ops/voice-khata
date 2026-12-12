@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/paper">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/green_dark"
+        android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:paddingTop="18dp" android:paddingBottom="16dp">
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/report_title" android:textColor="#FFFFFF"
+            android:textSize="24sp" android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/report_subtitle" android:textColor="#CDE8D6"
+            android:textSize="14sp" android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="14dp">
+        <Button
+            android:id="@+id/prevMonthButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/prev_month" android:textSize="15sp" />
+        <Spinner
+            android:id="@+id/monthSpinner"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/nextMonthButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/next_month" android:textSize="15sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/reportBody"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="10dp" />
+
+    <TextView
+        android:id="@+id/reportCount"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="14dp"
+        android:textSize="15sp" android:textColor="@color/muted" />
+</LinearLayout>
