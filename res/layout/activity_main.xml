@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/paper">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/green_dark"
+        android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:paddingTop="18dp" android:paddingBottom="16dp">
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/app_name" android:textColor="#FFFFFF"
+            android:textSize="24sp" android:textStyle="bold" />
+        <TextView
+            android:id="@+id/dateLine"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CDE8D6" android:textSize="14sp"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="12dp">
+        <LinearLayout style="@style/SummaryCard">
+            <TextView style="@style/SummaryLabel" android:text="@string/today_sale" />
+            <TextView android:id="@+id/sumSale" style="@style/SummaryValue"
+                android:textColor="@color/green" />
+        </LinearLayout>
+        <LinearLayout style="@style/SummaryCard">
+            <TextView style="@style/SummaryLabel" android:text="@string/today_baki" />
+            <TextView android:id="@+id/sumBaki" style="@style/SummaryValue"
+                android:textColor="@color/amber" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp">
+        <LinearLayout style="@style/SummaryCard">
+            <TextView style="@style/SummaryLabel" android:text="@string/today_joma" />
+            <TextView android:id="@+id/sumJoma" style="@style/SummaryValue"
+                android:textColor="@color/blue" />
+        </LinearLayout>
+        <LinearLayout style="@style/SummaryCard">
+            <TextView style="@style/SummaryLabel" android:text="@string/today_expense" />
+            <TextView android:id="@+id/sumExpense" style="@style/SummaryValue"
+                android:textColor="@color/red" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="14dp" android:paddingBottom="6dp">
+        <ImageButton
+            android:id="@+id/micButton"
+            android:layout_width="72dp" android:layout_height="72dp"
+            android:background="@drawable/mic_bg"
+            android:src="@drawable/ic_mic"
+            android:contentDescription="@string/tap_to_speak" />
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical"
+            android:layout_marginStart="14dp">
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/tap_to_speak" android:textSize="19sp"
+                android:textStyle="bold" android:textColor="@color/ink" />
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/speak_hint" android:textSize="13sp"
+                android:textColor="@color/muted" android:layout_marginTop="2dp" />
+            <Button
+                android:id="@+id/manualButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/add_manually" android:textSize="15sp"
+                android:layout_marginTop="6dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="4dp">
+        <EditText
+            android:id="@+id/searchBox"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:hint="@string/search_hint"
+            android:singleLine="true" android:textSize="16sp" />
+        <Button
+            android:id="@+id/exportButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/export_csv" android:textSize="14sp"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/emptyView"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:gravity="center"
+        android:text="@string/empty_list" android:textSize="16sp"
+        android:textColor="@color/muted" android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/entryList"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@color/line" android:dividerHeight="1dp"
+        android:paddingStart="8dp" android:paddingEnd="8dp" />
+</LinearLayout>
