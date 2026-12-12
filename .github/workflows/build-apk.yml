@@ -28,10 +28,10 @@ jobs:
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Run parser tests
-        run: ./run-tests.sh
+        run: bash run-tests.sh
 
       - name: Build APK
-        run: ./build-apk.sh
+        run: bash build-apk.sh
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
