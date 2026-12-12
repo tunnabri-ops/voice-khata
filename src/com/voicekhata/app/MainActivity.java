@@ -6,6 +6,8 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -21,10 +23,18 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -35,6 +45,9 @@ public class MainActivity extends Activity {
 
     private static final int REQ_VOICE = 10;
     private static final int REQ_MIC = 11;
+    private static final int REQ_EXPORT = 12;
+    private static final int REQ_IMPORT = 13;
+    private static final int REQ_NOTIFY = 14;
 
     private EntryStore store;
     private EntryAdapter adapter;
@@ -100,6 +113,28 @@ public class MainActivity extends Activity {
                 exportCsv();
             }
         });
+        findViewById(R.id.reportButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, ReportActivity.class));
+            }
+        });
+        findViewById(R.id.backupButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showBackupDialog();
+            }
+        });
+
+        Switch reminderSwitch = findViewById(R.id.reminderSwitch);
+        reminderSwitch.setChecked(DueReminder.isEnabled(this));
+        if (DueReminder.isEnabled(this)) DueReminder.schedule(this);
+        reminderSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                onReminderToggled(button, checked);
+            }
+        });
 
         EditText searchBox = findViewById(R.id.searchBox);
         searchBox.addTextChangedListener(new TextWatcher() {
@@ -153,11 +188,32 @@ public class MainActivity extends Activity {
                 toast(getString(R.string.mic_permission));
             }
         }
+        if (requestCode == REQ_NOTIFY) {
+            Switch reminderSwitch = findViewById(R.id.reminderSwitch);
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                DueReminder.setEnabled(this, true);
+                toast(getString(R.string.reminder_on));
+            } else {
+                reminderSwitch.setChecked(false);
+                toast(getString(R.string.reminder_permission));
+            }
+        }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_EXPORT || requestCode == REQ_IMPORT) {
+            Uri uri = data == null ? null : data.getData();
+            if (resultCode != RESULT_OK || uri == null) return;
+            if (requestCode == REQ_EXPORT) {
+                writeBackup(uri);
+            } else {
+                readBackup(uri);
+            }
+            return;
+        }
         if (requestCode != REQ_VOICE) return;
         ArrayList<String> heard = data == null ? null
                 : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
@@ -224,7 +280,7 @@ public class MainActivity extends Activity {
 
         if (existing != null) {
             nameField.setText(existing.name);
-            if (existing.amount > 0) amountField.setText(trimAmount(existing.amount));
+            if (existing.amount > 0) amountField.setText(Money.trim(existing.amount));
             noteField.setText(existing.note);
             for (int i = 0; i < TYPES.length; i++) {
                 if (TYPES[i] == existing.type) typeSpinner.setSelection(i);
@@ -297,10 +353,10 @@ public class MainActivity extends Activity {
         long from = start.getTimeInMillis();
         long to = from + 24L * 60 * 60 * 1000;
 
-        sumSale.setText(taka(store.total(KhataParser.Type.BIKRI, from, to)));
-        sumBaki.setText(taka(store.total(KhataParser.Type.BAKI, from, to)));
-        sumJoma.setText(taka(store.total(KhataParser.Type.JOMA, from, to)));
-        sumExpense.setText(taka(store.total(KhataParser.Type.KHOROCH, from, to)));
+        sumSale.setText(Money.taka(store.total(KhataParser.Type.BIKRI, from, to)));
+        sumBaki.setText(Money.taka(store.total(KhataParser.Type.BAKI, from, to)));
+        sumJoma.setText(Money.taka(store.total(KhataParser.Type.JOMA, from, to)));
+        sumExpense.setText(Money.taka(store.total(KhataParser.Type.KHOROCH, from, to)));
 
         visible = new ArrayList<>();
         for (Entry e : store.all()) {
@@ -341,13 +397,13 @@ public class MainActivity extends Activity {
             if (!e.name.isEmpty()) {
                 double due = store.dueFor(e.name);
                 if (due > 0) {
-                    subText.append("  ·  ").append(getString(R.string.due, taka(due)));
+                    subText.append("  ·  ").append(getString(R.string.due, Money.taka(due)));
                 }
             }
             if (!e.note.isEmpty()) subText.append("  ·  ").append(e.note);
             sub.setText(subText.toString());
 
-            amount.setText(taka(e.amount));
+            amount.setText(Money.taka(e.amount));
             amount.setTextColor(getColor(colorFor(e.type)));
             return row;
         }
@@ -371,7 +427,7 @@ public class MainActivity extends Activity {
             csv.append(fmt.format(e.time)).append(',')
                     .append(csvCell(e.name)).append(',')
                     .append(KhataParser.label(e.type)).append(',')
-                    .append(trimAmount(e.amount)).append(',')
+                    .append(Money.trim(e.amount)).append(',')
                     .append(csvCell(e.note)).append('\n');
         }
         Intent send = new Intent(Intent.ACTION_SEND);
@@ -389,6 +445,108 @@ public class MainActivity extends Activity {
         return s;
     }
 
+    // ---------- due reminder ----------
+
+    private void onReminderToggled(CompoundButton button, boolean checked) {
+        if (!checked) {
+            DueReminder.setEnabled(this, false);
+            toast(getString(R.string.reminder_off));
+            return;
+        }
+        // Android 13+ asks before the first notification may be shown.
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+            return;
+        }
+        DueReminder.setEnabled(this, true);
+        toast(getString(R.string.reminder_on));
+    }
+
+    // ---------- backup ----------
+
+    private void showBackupDialog() {
+        String[] options = {
+                getString(R.string.backup_save_file),
+                getString(R.string.backup_share),
+                getString(R.string.backup_import)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.backup_title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                        create.addCategory(Intent.CATEGORY_OPENABLE);
+                        create.setType("application/json");
+                        create.putExtra(Intent.EXTRA_TITLE, backupFileName());
+                        startActivityForResult(create, REQ_EXPORT);
+                    } else if (which == 1) {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("application/json");
+                        send.putExtra(Intent.EXTRA_SUBJECT, backupFileName());
+                        send.putExtra(Intent.EXTRA_TEXT, Backup.export(store.all()));
+                        startActivity(Intent.createChooser(send,
+                                getString(R.string.backup_title)));
+                    } else {
+                        Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        open.addCategory(Intent.CATEGORY_OPENABLE);
+                        open.setType("*/*");
+                        startActivityForResult(open, REQ_IMPORT);
+                    }
+                })
+                .show();
+    }
+
+    private String backupFileName() {
+        String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .format(Calendar.getInstance().getTime());
+        return "voice-khata-backup-" + day + ".json";
+    }
+
+    private void writeBackup(Uri uri) {
+        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+            if (out == null) throw new IOException("no stream");
+            out.write(Backup.export(store.all()).getBytes(StandardCharsets.UTF_8));
+            toast(getString(R.string.backup_saved));
+        } catch (IOException e) {
+            toast(getString(R.string.backup_failed));
+        }
+    }
+
+    private void readBackup(Uri uri) {
+        StringBuilder text = new StringBuilder();
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("no stream");
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8));
+            char[] buffer = new char[4096];
+            int read;
+            while ((read = reader.read(buffer)) > 0) text.append(buffer, 0, read);
+        } catch (IOException e) {
+            toast(getString(R.string.import_failed));
+            return;
+        }
+
+        final List<Entry> imported;
+        try {
+            imported = Backup.parse(text.toString());
+        } catch (IllegalArgumentException e) {
+            toast(getString(R.string.import_failed));
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setMessage(getString(R.string.import_confirm, imported.size()))
+                .setPositiveButton(R.string.import_yes, (dialog, which) -> {
+                    store.replaceAll(imported);
+                    toast(getString(R.string.import_done, imported.size()));
+                    refresh();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     // ---------- small helpers ----------
 
     private double parseAmountField(String text) {
@@ -399,21 +557,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private String trimAmount(double amount) {
-        if (amount == Math.floor(amount)) return String.valueOf((long) amount);
-        return String.valueOf(amount);
-    }
 
-    /** "৳১,৫০০" style: taka sign, grouped, Bangla digits. */
-    private String taka(double amount) {
-        String grouped = String.format(Locale.US, "%,.0f", amount);
-        StringBuilder out = new StringBuilder("৳");
-        for (int i = 0; i < grouped.length(); i++) {
-            char c = grouped.charAt(i);
-            out.append(c >= '0' && c <= '9' ? (char) ('০' + (c - '0')) : c);
-        }
-        return out.toString();
-    }
 
     private void toast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();

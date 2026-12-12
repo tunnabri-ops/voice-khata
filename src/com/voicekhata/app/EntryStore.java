@@ -5,11 +5,14 @@ import android.content.SharedPreferences;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Keeps entries in SharedPreferences as one JSON array. Plenty for a shop khata. */
 public class EntryStore {
@@ -31,7 +34,7 @@ public class EntryStore {
         try {
             JSONArray arr = new JSONArray(raw);
             for (int i = 0; i < arr.length(); i++) {
-                entries.add(Entry.fromJson(arr.getJSONObject(i)));
+                entries.add(fromJson(arr.getJSONObject(i)));
             }
         } catch (JSONException ignored) {
             // Corrupt data should not crash the shop's book; start empty.
@@ -41,8 +44,37 @@ public class EntryStore {
 
     private void save() {
         JSONArray arr = new JSONArray();
-        for (Entry e : entries) arr.put(e.toJson());
+        for (Entry e : entries) arr.put(toJson(e));
         prefs.edit().putString(KEY, arr.toString()).apply();
+    }
+
+    private static JSONObject toJson(Entry e) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("id", e.id);
+            o.put("time", e.time);
+            o.put("name", e.name);
+            o.put("amount", e.amount);
+            o.put("type", e.type.name());
+            o.put("note", e.note);
+        } catch (JSONException ignored) {
+        }
+        return o;
+    }
+
+    private static Entry fromJson(JSONObject o) {
+        Entry e = new Entry();
+        e.id = o.optLong("id");
+        e.time = o.optLong("time");
+        e.name = o.optString("name", "");
+        e.amount = o.optDouble("amount", 0);
+        e.note = o.optString("note", "");
+        try {
+            e.type = KhataParser.Type.valueOf(o.optString("type", "BIKRI"));
+        } catch (IllegalArgumentException ex) {
+            e.type = KhataParser.Type.BIKRI;
+        }
+        return e;
     }
 
     private void sort() {
@@ -80,6 +112,27 @@ public class EntryStore {
         for (int i = entries.size() - 1; i >= 0; i--) {
             if (entries.get(i).id == id) entries.remove(i);
         }
+        save();
+    }
+
+    /**
+     * Replaces the whole khata, for backup import. Imported ids are kept
+     * when they are present and unique; missing or repeated ids get fresh
+     * ones so edit/delete keep working on every line.
+     */
+    public void replaceAll(List<Entry> imported) {
+        entries.clear();
+        Set<Long> used = new HashSet<>();
+        long fresh = System.currentTimeMillis();
+        for (Entry e : imported) {
+            if (e.id == 0 || used.contains(e.id)) {
+                while (used.contains(fresh)) fresh++;
+                e.id = fresh++;
+            }
+            used.add(e.id);
+            entries.add(e);
+        }
+        sort();
         save();
     }
 
