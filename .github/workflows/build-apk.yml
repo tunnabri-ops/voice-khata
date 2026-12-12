@@ -44,6 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh release upload "$GITHUB_REF_NAME" VoiceKhata.apk --clobber || \
           gh release create "$GITHUB_REF_NAME" VoiceKhata.apk \
             --title "Voice Khata $GITHUB_REF_NAME" \
             --notes "Bangla voice account book for shopkeepers. Download VoiceKhata.apk, allow \"Install unknown apps\", and install. Android 7.0+."
