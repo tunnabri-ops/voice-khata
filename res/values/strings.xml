@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ভয়েস খাতা</string>
+    <string name="today_sale">আজকের বিক্রি</string>
+    <string name="today_baki">আজকের বাকি</string>
+    <string name="today_expense">আজকের খরচ</string>
+    <string name="today_joma">আজকের জমা</string>
+    <string name="tap_to_speak">বলুন</string>
+    <string name="speak_hint">যেমন: “রহিম বাকি ৫০০ টাকা” বা “আজ বিক্রি ২০০০”</string>
+    <string name="add_manually">হাতে লিখুন</string>
+    <string name="search_hint">নাম দিয়ে খুঁজুন</string>
+    <string name="export_csv">CSV পাঠান</string>
+    <string name="empty_list">এখনো কোনো হিসাব নেই।\nমাইক চেপে বলুন, অথবা হাতে লিখুন।</string>
+    <string name="name_hint">নাম (যদি থাকে)</string>
+    <string name="amount_hint">টাকার পরিমাণ</string>
+    <string name="note_hint">নোট (ঐচ্ছিক)</string>
+    <string name="save">সেভ করুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="delete">মুছুন</string>
+    <string name="edit_entry">হিসাব বদলান</string>
+    <string name="new_entry">নতুন হিসাব</string>
+    <string name="confirm_entry">ঠিক আছে তো?</string>
+    <string name="heard">শুনেছি: %1$s</string>
+    <string name="amount_needed">টাকার পরিমাণ দিন</string>
+    <string name="saved">সেভ হয়েছে</string>
+    <string name="deleted">মুছে ফেলা হয়েছে</string>
+    <string name="delete_confirm">এই হিসাবটা মুছে ফেলবেন?</string>
+    <string name="voice_unavailable">এই ফোনে ভয়েস চেনা যাচ্ছে না। হাতে লিখে হিসাব রাখুন।</string>
+    <string name="voice_failed">শুনতে পাইনি, আবার বলুন</string>
+    <string name="mic_permission">ভয়েসের জন্য মাইকের অনুমতি লাগবে</string>
+    <string name="due">বাকি আছে %1$s</string>
+    <string name="all">সব</string>
+</resources>
